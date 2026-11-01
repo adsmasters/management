@@ -100,7 +100,7 @@
       STATE.revenue = rev;
 
       // Kosten je Monat/Kategorie (netto) via Cost-Engine
-      var by = E.summarize(r[2] || [], STATE.settings);
+      var by = E.summarize(E.expandSpread(r[2] || []), STATE.settings);
       STATE.byMonth = by;
       Object.keys(by).forEach(function (k) {
         var b = by[k]; var ym = b.year * 12 + (b.month - 1);

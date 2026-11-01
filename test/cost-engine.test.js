@@ -217,4 +217,24 @@ test('suggestCategory: Reisekosten/Software/Recruitment erkannt', () => {
   assert.strictEqual(E.suggestCategory('PAYPAL *FLASCHENP. 17642964006'), null);   // unbekannt
 });
 
+// ── Verteilung (Leasing-Sonderzahlung) ──────────────────────────────────────
+test('expandSpread: Sonderzahlung linear auf 36 Monate, Rest in letzter Rate', () => {
+  var tx = { id: 'a', year: 2026, month: 10, category: 'Auto', amount_gross: 7378, vat_amount: 1178, amount_net: 6200,
+    spread_months: 36, spread_start: '2026-10-01', excluded: false };
+  var last = { id: 'b', year: 2029, month: 12, category: 'Software', amount_net: 1, amount_gross: 1, vat_amount: 0 };
+  var rows = E.expandSpread([tx, last]).filter(function (r) { return r.id === 'a'; });
+  assert.strictEqual(rows.length, 36);
+  assert.strictEqual(rows[0].year * 100 + rows[0].month, 202610);
+  assert.strictEqual(rows[35].year * 100 + rows[35].month, 202909);
+  assert.strictEqual(rows[0].amount_net, 172.22);
+  var sum = rows.reduce(function (a, r) { return a + Math.round(r.amount_net * 100); }, 0);
+  assert.strictEqual(sum, 620000, 'Summe bleibt exakt 6.200,00');
+});
+
+test('expandSpread: keine Raten nach dem letzten Datenmonat', () => {
+  var rows = E.expandSpread([{ id: 'a', year: 2026, month: 10, amount_net: 3600, amount_gross: 3600, vat_amount: 0, spread_months: 36 }]);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].amount_net, 100);
+});
+
 console.log('\n' + passed + ' Tests bestanden.\n');

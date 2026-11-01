@@ -344,7 +344,40 @@
     return byMonth;
   }
 
+  // ── Verteilung über mehrere Monate (aktiver Rechnungsabgrenzungsposten) ───
+  // Eine Einmalzahlung wie die Leasing-Sonderzahlung wird linear über die
+  // Laufzeit als Aufwand gezeigt: spread_months Raten ab spread_start
+  // (YYYY-MM-DD, sonst Buchungsmonat). Cent-Rest landet in der letzten Rate.
+  // Raten nach dem letzten Monat mit Buchungen entfallen noch – sonst
+  // tauchen leere Zukunftsmonate in den Auswertungen auf.
+  function expandSpread(txs) {
+    var maxYm = 0;
+    txs.forEach(function (t) { maxYm = Math.max(maxYm, t.year * 12 + t.month - 1); });
+    var out = [];
+    txs.forEach(function (t) {
+      var n = parseInt(t.spread_months, 10);
+      if (!(n > 1)) { out.push(t); return; }
+      var s = t.spread_start ? String(t.spread_start).split('-') : [t.year, t.month];
+      var start = (+s[0]) * 12 + (+s[1]) - 1;
+      function parts(v) {
+        var c = Math.round((Number(v) || 0) * 100), each = Math.trunc(c / n);
+        return function (i) { return (i === n - 1 ? c - each * (n - 1) : each) / 100; };
+      }
+      var net = parts(t.amount_net != null ? t.amount_net : t.amount_gross), gross = parts(t.amount_gross), vat = parts(t.vat_amount);
+      for (var i = 0; i < n && start + i <= maxYm; i++) {
+        var ym = start + i;
+        out.push(Object.assign({}, t, {
+          year: Math.floor(ym / 12), month: ym % 12 + 1,
+          amount_net: net(i), amount_gross: gross(i), vat_amount: vat(i),
+          spread_part: i + 1,
+        }));
+      }
+    });
+    return out;
+  }
+
   return {
+    expandSpread: expandSpread,
     parseGermanAmount: parseGermanAmount,
     parseDateKsk: parseDateKsk,
     parseDateAmex: parseDateAmex,

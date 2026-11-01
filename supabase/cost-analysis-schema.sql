@@ -114,3 +114,7 @@ INSERT INTO cost_exclude_rules (match_type, pattern, reason, builtin) VALUES
   ('contains', 'UEBERWEISUNG ERHALTEN BESTEN DANK', 'Kreditkarten-Zahlung (Ausgleich, keine Kosten)',  true),
   ('contains', 'ÜBERWEISUNG ERHALTEN BESTEN DANK',  'Kreditkarten-Zahlung (Ausgleich, keine Kosten)',  true)
 ON CONFLICT DO NOTHING;
+
+-- Verteilung von Einmalzahlungen (z.B. Leasing-Sonderzahlung) über N Monate ab spread_start.
+ALTER TABLE cost_transactions ADD COLUMN IF NOT EXISTS spread_months int;
+ALTER TABLE cost_transactions ADD COLUMN IF NOT EXISTS spread_start  date;

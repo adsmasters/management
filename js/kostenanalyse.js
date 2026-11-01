@@ -157,6 +157,8 @@
     return '' + Math.round(n);
   }
   function ymOf(t) { return t.year + '-' + pad2(t.month); }
+  // Für Auswertungen: verteilte Einmalzahlungen (z.B. Leasing-Sonderzahlung) als Monatsraten.
+  function costRows() { return E.expandSpread(state.transactions); }
   function vendorName(t) { return suggestPattern(t.payee || t.description) || '(unbekannt)'; }
 
   function availableMonths() {
@@ -279,7 +281,7 @@
   function notHidden(t) { var h = ensureHidden(); return !h[t.category == null ? '(unkategorisiert)' : t.category]; }
 
   function profitData() {
-    var by = E.summarize(state.transactions.filter(notHidden), state.settings);
+    var by = E.summarize(costRows().filter(notHidden), state.settings);
     return selectedMonths().map(function (m) {
       var p = m.split('-');
       var rev = state.revenueByMonth[m] || 0;
@@ -325,7 +327,7 @@
   function spendData() {
     var months = selectedMonths(), set = {}; months.forEach(function (m) { set[m] = 1; });
     var focus = dash.focusCat;
-    var tx = state.transactions.filter(function (t) {
+    var tx = costRows().filter(function (t) {
       return !t.excluded && set[ymOf(t)] && notHidden(t) &&
         (!focus || (t.category || '(unkategorisiert)') === focus);
     });
@@ -853,7 +855,7 @@
   function periodAgg(from, to) {
     var ms = {}; monthSeq(from, to).forEach(function (m) { ms[m] = 1; });
     var byCat = {}, total = 0, rev = 0;
-    state.transactions.forEach(function (t) {
+    costRows().forEach(function (t) {
       if (t.excluded || !ms[ymOf(t)] || !notHidden(t)) return;
       var net = Number(t.amount_net != null ? t.amount_net : t.amount_gross) || 0;
       var c = t.category || '(unkategorisiert)';
@@ -965,11 +967,13 @@
     var body = shown.map(function (t) {
       var st = txStatusOf(t);
       var badge = st === 'excluded' ? ' <span class="pill">ausgeschlossen</span>' : st === 'adjusted' ? ' <span class="pill">angepasst</span>' : st === 'manualcat' ? ' <span class="pill">📌 manuell</span>' : '';
+      if (t.spread_months > 1) badge += ' <span class="pill" title="linear verteilt">÷' + t.spread_months + ' ab ' + spreadLabel(t) + '</span>';
       var catCell = t.excluded ? '<span class="muted">—</span>' :
         '<select class="tx-cat df-sel" data-id="' + t.id + '" style="padding:4px 6px;font-weight:400">' + optsFor(t.category) + '</select>';
       var action = t.excluded ?
         '<button class="btn btn-ghost btn-sm" data-tx-reinc="' + t.id + '">einrechnen</button>' :
         '<button class="btn btn-secondary btn-sm" data-tx-adjust="' + t.id + '" title="Betrag anpassen">✎</button> ' +
+        '<button class="btn btn-ghost btn-sm" data-tx-spread="' + t.id + '" title="auf Monate verteilen (z.B. Leasing-Sonderzahlung)">⇆</button> ' +
         '<button class="btn btn-ghost btn-sm" data-tx-excl="' + t.id + '" title="ausschließen">⊘</button>';
       return '<tr><td>' + esc(t.tx_date) + '</td>' +
         '<td>' + esc(vendorName(t).slice(0, 28)) + badge + '</td>' +
@@ -1005,6 +1009,30 @@
     Array.prototype.forEach.call(el('txTable').querySelectorAll('[data-tx-adjust]'), function (b) {
       b.addEventListener('click', function () { var t = txById(b.dataset.txAdjust); if (t) adjustSingle(t, b); });
     });
+    Array.prototype.forEach.call(el('txTable').querySelectorAll('[data-tx-spread]'), function (b) {
+      b.addEventListener('click', function () { var t = txById(b.dataset.txSpread); if (t) spreadSingle(t, b); });
+    });
+  }
+  function spreadLabel(t) {
+    var s = t.spread_start ? String(t.spread_start).split('-') : [t.year, t.month];
+    return pad2(+s[1]) + '/' + String(s[0]).slice(2);
+  }
+  // Einmalzahlung linear verteilen – wie der Steuerberater per Rechnungsabgrenzung.
+  function spreadSingle(t, btn) {
+    var ans = prompt('„' + vendorName(t) + '" (' + fmt(t.amount_net) + ') auf wie viele Monate verteilen?\n\n0 = nicht verteilen', t.spread_months || 36);
+    if (ans == null) return;
+    var n = parseInt(ans, 10);
+    if (!(n >= 0) || n > 240) { alert('Bitte eine Monatszahl zwischen 0 und 240 eingeben.'); return; }
+    var fields = { spread_months: null, spread_start: null };
+    if (n > 1) {
+      var st = prompt('Ab welchem Monat? (MM.JJJJ)', spreadLabel(t).replace('/', '.20'));
+      if (st == null) return;
+      var m = st.trim().match(/^(\d{1,2})[.\/](\d{4})$/);
+      if (!m || +m[1] < 1 || +m[1] > 12) { alert('Bitte im Format MM.JJJJ, z.B. 10.2026.'); return; }
+      fields = { spread_months: n, spread_start: m[2] + '-' + pad2(+m[1]) + '-01' };
+    }
+    if (btn) btn.disabled = true;
+    window.db.cost.transactions.update(t.id, fields).then(reloadAndRender).catch(function (e) { alert(e.message); if (btn) btn.disabled = false; });
   }
   // Eingabe → neuer Netto-Betrag: Bruch (1/3), Prozent (33%), Euro-Betrag (1332,00)
   // oder Abzug mit Minus (-5000 = Original minus 5.000, z.B. Förderung/Gutschrift).
