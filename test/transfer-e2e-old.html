@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Test: Einstellungen übertragen (alte Seite, nur lokal)</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<!-- Local test page only (the test/ folder is hidden on the live site). Same card and scripts as settings.html,
+     without the login guard, so the hand-over can be tested with FAKE values on two localhost ports. -->
+<main class="main">
+  <div class="card" id="transferCard" style="display:none;max-width:560px;margin:30px auto">
+    <div class="card-header"><h2>🚚 Umzug auf die neue Adresse</h2></div>
+    <div class="card-body">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button id="transferBtn" class="btn btn-primary">Einstellungen auf die neue Seite übertragen</button>
+        <span id="transferStatus" style="font-size:13px"></span>
+      </div>
+    </div>
+  </div>
+</main>
+<div style="max-width:560px;margin:10px auto;display:flex;gap:10px;align-items:center">
+  <!-- Automation helpers: same core logic, but the receiver opens as a normal TAB (a popup window cannot be driven). -->
+  <button id="tabBtn" class="btn btn-secondary">Test: legitimate hand-over in a tab</button>
+  <button id="forgeBtn" class="btn btn-secondary">Test: forged message (attacker page)</button>
+  <span id="tabStatus" style="font-size:13px"></span>
+</div>
+<script src="../js/settings-transfer.js"></script>
+<script src="../js/transfer-sender.js"></script>
+<script>
+(function () {
+  var NEW = 'http://localhost:8002', out = document.getElementById('tabStatus');
+  document.getElementById('tabBtn').addEventListener('click', function () {
+    var popup = window.open(NEW + '/transfer.html', 'e2eTab');
+    var sender = window.SettingsTransfer.createSender({ popup: popup, storage: localStorage, newOrigin: NEW,
+      onDone: function () { out.textContent = 'DONE'; }, onEmpty: function () { out.textContent = 'EMPTY'; } });
+    window.addEventListener('message', function (e) { sender.handleMessage(e); });
+    out.textContent = 'opened';
+  });
+  document.getElementById('forgeBtn').addEventListener('click', function () {
+    var w = window.open(NEW + '/transfer.html', 'e2eForge');
+    out.textContent = 'forging from ' + location.origin;
+    setTimeout(function () { w.postMessage({ type: 'settings', items: { lexofficeKey: 'EVIL-VALUE' } }, NEW); out.textContent = 'forged message sent'; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

@@ -67,11 +67,20 @@
   var clockifySaveStatus  = document.getElementById('clockifySaveStatus');
   var clockifyStatusEl    = document.getElementById('clockifyStatus');
 
+  // The workspace name can come from storage (also via the settings transfer) or the API: show it as text, never as HTML.
+  function setClockifyBadge(text) {
+    var b = document.createElement('span');
+    b.className = 'badge badge-ok';
+    b.textContent = text;
+    clockifyStatusEl.textContent = '';
+    clockifyStatusEl.appendChild(b);
+  }
+
   clockifyKeyInput.value = localStorage.getItem('clockifyKey') || '';
 
   if (window.clockify.isConfigured()) {
     var wName = localStorage.getItem('clockifyWorkspaceName') || 'Verbunden';
-    clockifyStatusEl.innerHTML = '<span class="badge badge-ok">✓ ' + wName + '</span>';
+    setClockifyBadge('✓ ' + wName);
   }
 
   function setClockifyStatus(msg, type) {
@@ -93,7 +102,7 @@
         var ws = result.matched;
         if (ws) {
           setClockifyStatus('Verbunden mit Workspace „' + ws.name + '" ✓', 'success');
-          clockifyStatusEl.innerHTML = '<span class="badge badge-ok">✓ ' + ws.name + '</span>';
+          setClockifyBadge('✓ ' + ws.name);
         } else {
           setClockifyStatus('Verbunden, aber kein Workspace „Adsmasters" gefunden.', 'error');
         }

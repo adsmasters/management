@@ -1,0 +1,8 @@
+{
+  "routes": [
+    { "src": "/(.*)", "headers": { "X-Robots-Tag": "noindex, nofollow" }, "continue": true },
+    { "src": "/(supabase|test)(/.*)?", "status": 404 },
+    { "src": "/(MIGRATIONS\\.md|vercel\\.json)", "status": 404 },
+    { "handle": "filesystem" }
+  ]
+}

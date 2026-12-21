@@ -26,6 +26,22 @@
 
   <div class="settings-grid">
 
+    <!-- Umzug auf die neue Adresse (nur auf der alten Adresse sichtbar) -->
+    <div class="card" id="transferCard" style="display:none">
+      <div class="card-header">
+        <h2>🚚 Umzug auf die neue Adresse</h2>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info" style="margin-bottom:20px">
+          Diese Seite hat eine neue Adresse. Mit einem Klick übernimmst du deine Einstellungen (API-Keys, Stichwörter, Kalender-Link …) dorthin. Die Werte gehen nur direkt von Browser-Fenster zu Browser-Fenster und werden nirgends gespeichert oder angezeigt.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="transferBtn" class="btn btn-primary">Einstellungen auf die neue Seite übertragen</button>
+          <span id="transferStatus" style="font-size:13px"></span>
+        </div>
+      </div>
+    </div>
+
     <!-- Umsatz-Ausschlüsse -->
     <div class="card">
       <div class="card-header">
@@ -130,7 +146,9 @@
 <script src="js/clockify.js"></script>
 <script src="js/lexoffice.js"></script>
 <script src="js/auth.js"></script>
-<script src="js/settings.js"></script>
+<script src="js/settings-transfer.js?v=20261221b"></script>
+<script src="js/transfer-sender.js?v=20261221b"></script>
+<script src="js/settings.js?v=20261221b"></script>
   <script defer src="https://adsmasters.github.io/hub/backlink.js"></script>
   <script src="js/nav.js"></script>
 </body>
