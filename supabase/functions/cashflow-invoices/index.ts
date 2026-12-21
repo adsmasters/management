@@ -1,3 +1,5 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 // Liefert für die Cashflow-Vorschau alles, was aus Lexoffice planbar ist:
 //   1. offene AUSGANGSrechnungen (brutto, nach Fälligkeit)  – wie open-invoices,
 //      zusätzlich mit Kennzeichen "Ad-Spend-Weiterberechnung" (Durchlaufposten).
@@ -18,8 +20,34 @@ const isAdSpendText = (s: string) => {
   return ADSPEND_KEYWORDS.some((k) => n.includes(k));
 };
 
+// ── Zugriffsschutz / Access check ─────────────────────────────────────────
+// Only the logged-in owner may call this function. It uses the LexOffice key and
+// (for sync) the service key, so an unchecked call would expose finance data.
+// The owner e-mail is the same one the table policy "owner_full" uses; the secret
+// FINANCE_OWNER_EMAIL can replace it. Any error -> refuse (fails closed).
+const OWNER_EMAIL_DEFAULT = 'hallo@tobias-dziuba.de';
+async function checkOwner(req: Request): Promise<Response | null> {
+  const deny = (status: number, msg: string) =>
+    new Response(JSON.stringify({ error: msg }), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  try {
+    const m = /^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization') || '');
+    if (!m) return deny(401, 'Unauthorized');
+    const sbAuth = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data, error } = await sbAuth.auth.getUser(m[1].trim());
+    const email = String(data?.user?.email || '').trim().toLowerCase();
+    if (error || !data?.user || !email) return deny(401, 'Unauthorized');
+    const owner = (Deno.env.get('FINANCE_OWNER_EMAIL') || OWNER_EMAIL_DEFAULT).trim().toLowerCase();
+    if (email !== owner) return deny(403, 'Forbidden');
+    return null;
+  } catch (_e) {
+    return deny(401, 'Unauthorized');
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const denied = await checkOwner(req);
+  if (denied) return denied;
   try {
     const body = await req.json().catch(() => ({} as any));
     let lexofficeKey = body.lexofficeKey;

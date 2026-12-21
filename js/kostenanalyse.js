@@ -1139,20 +1139,26 @@
     syncRunning = true;
     var btn = el('syncRevBtn'), months = syncTargetMonths(), kw = excludeKw();
     var url = supaUrl(), skey = supaKey();
+    // The sync function only accepts the logged-in owner's session token (not the public key).
+    function callSync(m) {
+      return window.getUserToken().then(function (tok) {
+        return fetch(url + '/functions/v1/sync-lexoffice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': skey },
+          body: JSON.stringify({ lexofficeKey: key, year: m.year, month: m.month, excludeKeywords: kw }),
+        });
+      });
+    }
     if (btn) { btn.disabled = true; }
     return months.reduce(function (p, m, i) {
       return p.then(function () {
         if (btn) btn.textContent = 'Sync ' + monthLabel(m.year, m.month) + '… (' + (i + 1) + '/' + months.length + ')';
-        return fetch(url + '/functions/v1/sync-lexoffice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + skey, 'apikey': skey },
-          body: JSON.stringify({ lexofficeKey: key, year: m.year, month: m.month, excludeKeywords: kw }),
-        }).then(function (r) { return r.json(); }).then(function (data) {
+        return callSync(m).then(function (r) { return r.json(); }).then(function (data) {
           if (data && data.error) {
             if (String(data.error).indexOf('429') !== -1 || /rate limit/i.test(data.error)) {
               if (btn) btn.textContent = 'Rate-Limit – warte 15s…';
               return new Promise(function (res) { setTimeout(res, 15000); }).then(function () {
-                return fetch(url + '/functions/v1/sync-lexoffice', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + skey, 'apikey': skey }, body: JSON.stringify({ lexofficeKey: key, year: m.year, month: m.month, excludeKeywords: kw }) }).then(function (r) { return r.json(); }).then(function (d2) { if (d2 && d2.error) throw new Error(d2.error); });
+                return callSync(m).then(function (r) { return r.json(); }).then(function (d2) { if (d2 && d2.error) throw new Error(d2.error); });
               });
             }
             throw new Error(data.error);

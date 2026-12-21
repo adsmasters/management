@@ -35,11 +35,13 @@
     if (!lexKey()) { showError('LexOffice ist in diesem Browser nicht verbunden. Bitte in den <a href="settings.html">Einstellungen</a> den API-Key eintragen.'); return; }
     errorEl.innerHTML = ''; loadingEl.classList.remove('hidden'); contentEl.classList.add('hidden');
     el('reloadBtn').disabled = true;
-    fetch(supaUrl() + '/functions/v1/open-invoices', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken(), 'apikey': supaKey() },
-      body: JSON.stringify({ lexofficeKey: lexKey() }),
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    window.getUserToken().then(function (tok) {
+      return fetch(supaUrl() + '/functions/v1/open-invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': supaKey() },
+        body: JSON.stringify({ lexofficeKey: lexKey() }),
+      });
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok && !(d && d.error)) d = { error: (d && d.message) || ('HTTP ' + r.status) }; return d; }); }).then(function (d) {
       el('reloadBtn').disabled = false;
       if (d.error) { showError('LexOffice: ' + d.error); return; }
       INVOICES = (d.invoices || []).map(function (v) { v.overdueDays = daysOverdue(v.dueDate); return v; });

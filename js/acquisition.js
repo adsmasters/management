@@ -1101,11 +1101,11 @@
                 var supaUrl = localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co';
                 var supaKey = localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk';
                 var kw = (localStorage.getItem('revenueExcludeKeywords') || '').split('\n').map(function(k){return k.trim();}).filter(Boolean);
-                fetch(supaUrl + '/functions/v1/sync-lexoffice', {
+                window.getUserToken().then(function (tok) { return fetch(supaUrl + '/functions/v1/sync-lexoffice', {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + supaKey, 'apikey': supaKey },
+                  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': supaKey },
                   body: JSON.stringify({ lexofficeKey: localStorage.getItem('lexofficeKey'), year: y, month: m, excludeKeywords: kw }),
-                }).then(function(res){ return res.json(); }).then(function(data) {
+                }); }).then(function(res){ return res.json(); }).then(function(data) {
                   if (data.error) throw new Error(data.error);
                   // Show debug: which invoices were found for this contact
                   var contactDebug = (data.debug || []).filter(function(d){ return (d.contact||'').toLowerCase() === name.toLowerCase(); });

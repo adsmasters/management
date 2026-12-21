@@ -718,10 +718,12 @@
       var m = months[i];
       var label = MONTHS_LABEL[m.month - 1] + ' ' + m.year;
       btn.textContent = 'Sync ' + label + '… (' + (i + 1) + '/' + months.length + ')';
-      fetch(supabaseUrl + '/functions/v1/sync-lexoffice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + supabaseKey, 'apikey': supabaseKey },
-        body: JSON.stringify({ lexofficeKey: localStorage.getItem('lexofficeKey'), year: m.year, month: m.month, excludeKeywords: kw }),
+      window.getUserToken().then(function (tok) {
+        return fetch(supabaseUrl + '/functions/v1/sync-lexoffice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': supabaseKey },
+          body: JSON.stringify({ lexofficeKey: localStorage.getItem('lexofficeKey'), year: m.year, month: m.month, excludeKeywords: kw }),
+        });
       }).then(function (res) {
         return res.json().then(function (data) {
           if (data.error) {

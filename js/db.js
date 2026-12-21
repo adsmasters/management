@@ -29,6 +29,16 @@
 
   window.getSb = function () { return sb(); };
 
+  // Access token of the logged-in user (supabase-js refreshes it when it has expired).
+  // The finance edge functions (sync-lexoffice, cashflow-invoices, open-invoices) accept
+  // only this token, never the public key. Returns '' when nobody is logged in.
+  window.getUserToken = async function () {
+    try {
+      const r = await sb().auth.getSession();
+      return (r && r.data && r.data.session && r.data.session.access_token) || '';
+    } catch (e) { return ''; }
+  };
+
   window.isConfigured = () => {
     const url = localStorage.getItem('supabaseUrl') || DEFAULT_URL;
     const key = localStorage.getItem('supabaseKey') || DEFAULT_KEY;

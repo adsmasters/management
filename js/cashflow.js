@@ -223,11 +223,13 @@
     }
     var btn = el('reloadInvoices');
     btn.disabled = true; btn.textContent = 'Lädt…';
-    return fetch(supaUrl() + '/functions/v1/cashflow-invoices', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken(), 'apikey': supaKey() },
-      body: JSON.stringify({ lexofficeKey: lexKey(), adSpendKeywords: adSpendIn() }),
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    return window.getUserToken().then(function (tok) {
+      return fetch(supaUrl() + '/functions/v1/cashflow-invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok, 'apikey': supaKey() },
+        body: JSON.stringify({ lexofficeKey: lexKey(), adSpendKeywords: adSpendIn() }),
+      });
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok && !(d && d.error)) d = { error: (d && d.message) || ('HTTP ' + r.status) }; return d; }); }).then(function (d) {
       btn.disabled = false; btn.textContent = '↻ Rechnungen aus LexOffice';
       if (d.error) { showError('LexOffice: ' + d.error); return; }
       state.invoices = d.invoices || [];
