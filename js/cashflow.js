@@ -80,7 +80,7 @@
   }
 
   function supaUrl() { return localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co'; }
-  function supaKey() { return localStorage.getItem('supabaseKey') || ''; }
+  function supaKey() { return localStorage.getItem('supabaseKey') || 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI'; }
   function lexKey() { return (localStorage.getItem('lexofficeKey') || '').trim(); }
   function authToken() {
     try {

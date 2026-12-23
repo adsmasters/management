@@ -611,7 +611,7 @@
     var btn = el('syncBtn');
     btn.disabled = true; btn.textContent = 'Sync läuft …';
     var supaUrl = localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co';
-    var skey = localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk';
+    var skey = localStorage.getItem('supabaseKey') || 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI';
     return fetch(supaUrl + '/functions/v1/ics-fetch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + skey, 'apikey': skey },

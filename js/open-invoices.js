@@ -7,7 +7,7 @@
   var sortKey = 'overdueDays', sortDir = -1;
 
   function supaUrl() { return localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co'; }
-  function supaKey() { return localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk'; }
+  function supaKey() { return localStorage.getItem('supabaseKey') || 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI'; }
   function lexKey() { return (localStorage.getItem('lexofficeKey') || '').trim(); }
   function authToken() { try { var t = JSON.parse(localStorage.getItem('sb-lgrnmiszhhahfcmctmwo-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || supaKey(); } catch (e) { return supaKey(); } }
 

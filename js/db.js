@@ -1,5 +1,10 @@
 (function () {
   'use strict';
+  // key-migration (start)
+  // 2026-12: Supabase retires the old keys. A key saved earlier in this browser that is an old JWT (starts with eyJ)
+  // is dropped, so the built-in new key below is used. A saved new key stays.
+  try { var _k = localStorage.getItem('supabaseKey'); if (_k && /^eyJ/.test(_k)) localStorage.removeItem('supabaseKey'); } catch (e) {}
+  // key-migration (end)
 
   let _sb = null;
 
@@ -7,7 +12,7 @@
   // Fest hinterlegt – kein Setup durch den Nutzer erforderlich.
   // localStorage-Werte überschreiben (für lokale Entwicklung / Umzug).
   var DEFAULT_URL = 'https://lgrnmiszhhahfcmctmwo.supabase.co';   // ← hier deine URL eintragen
-  var DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk';                               // ← hier deinen Anon-Key eintragen
+  var DEFAULT_KEY = 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI';                               // ← hier deinen Anon-Key eintragen
 
   function sb() {
     if (_sb) return _sb;

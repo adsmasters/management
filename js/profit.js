@@ -704,7 +704,7 @@
     btn.disabled = true;
     errorEl.innerHTML = '';
     var supabaseUrl = localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co';
-    var supabaseKey = localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk';
+    var supabaseKey = localStorage.getItem('supabaseKey') || 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI';
     var origLabel = btn.textContent.trim();
     var kw = (localStorage.getItem('revenueExcludeKeywords') || '').split('\n').map(function(k){return k.trim();}).filter(Boolean);
     (function syncNext(i) {
@@ -756,7 +756,7 @@
     var sb = window.createSupabaseClient ? window.createSupabaseClient() : null;
     // Use raw query via db helper
     var supaUrl = localStorage.getItem('supabaseUrl') || 'https://lgrnmiszhhahfcmctmwo.supabase.co';
-    var supaKey = localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxncm5taXN6aGhhaGZjbWN0bXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjE2NDksImV4cCI6MjA4OTIzNzY0OX0.FDZRGMESves7XbAMs_oMLWmvnywMlVqe8p7f1kt06qk';
+    var supaKey = localStorage.getItem('supabaseKey') || 'sb_publishable_E5tO2TvBrU8f1s5djnVOOQ_vk1djyAI';
     var client = supabase.createClient(supaUrl, supaKey);
     // Supabase caps each request at ~1000 rows regardless of .limit().
     // Paginate with .range() so ALL months are discovered, not just the first 1000 rows.
